@@ -1,109 +1,146 @@
-# Introduction
-Seq2VCF is a bioinformatics tool designed for converting sequencing data into Variant Call Format (VCF) files. This tool is particularly useful in genomic studies where identifying genetic variations is crucial. It streamlines the process of preparing and analyzing sequencing data, making it accessible for researchers and bioinformaticians.
+# Seq2VCF Pipeline
 
-# Dependencies
-To use Seq2VCF, ensure you have the following dependencies installed:
+This repository contains a bioinformatics pipeline for processing raw sequencing data into high-quality Variant Call Format (VCF) files. Designed for genotyping-by-sequencing (GBS) data, the pipeline is modular, efficient, and suitable for high-throughput batch processing.
 
-* **Python**: v3.5+
-* **Java**: OpenJDK 1.8.0_102+
-* **Cutadapt**: v2.1+
-* **Sabre**: v1.000+
-* **BWA**: v0.7.17+
-* **Samtools**: v1.8+
-* **Bcftools**: v1.15+
-* **FastQC**: v0.11.2+
+## Pipeline Overview
 
-# Glossary
-**VCF (Variant Call Format)**: A standard format for storing gene sequence variations.
+The pipeline automates the following steps:
+1. **Demultiplexing**: Splits sequencing reads based on barcodes.
+2. **Quality Control**: Assesses sequencing quality metrics.
+3. **Adapter Trimming**: Removes adapters and short reads.
+4. **Alignment**: Maps reads to a reference genome.
+5. **Variant Calling**: Identifies and filters genetic variants.
 
-**FASTQ**: A text-based format for storing nucleotide sequences and their corresponding quality scores.
+Each step is parameterized for reproducibility and includes robust error-handling mechanisms.
 
-**Reference Genome**: A digital nucleic acid sequence database used as a reference for sequence alignment.
+## System Requirements
 
-# Using Seq2VCF
-## Step-by-Step Instructions
-### Create Directories:
+### Software Dependencies
+Ensure the following tools are installed and available:
+- **Python (v3.5+)**
+- **Java (OpenJDK 1.8.0_102+)**
+- **Cutadapt (v2.1+)**
+- **Sabre (v1.000+)**
+- **BWA (v0.7.17+)**
+- **SAMtools (v1.8+)**
+- **BCFtools (v1.15+)**
+- **FastQC (v0.11.2+)**
 
-`mkdir Seq2VCF_Project`
+Modules can be loaded using your system's environment manager.
 
-`cd Seq2VCF_Project`
+## Input Requirements
 
-### Clone the Repository:
-
-`git clone https://github.com/Mehdibabaeii/BVG-7003-Devoir-2--Seq2VCF.git`
-
-`cd BVG-7003-Devoir-2--Seq2VCF`
-
-### Overview of the Cloned Directories:
-
-Place your input files in the following structure:
-
+### Directory Structure
+Organize your input files as follows:
 ```bash
 /project/
   ├── data/
-  │   ├── <raw_data.fq.gz>      # Raw sequencing reads
-  │   ├── barcodes.txt          # Barcode file for demultiplexing
+  │   ├── raw_data.fq.gz      # Raw sequencing reads
+  │   ├── barcodes.txt        # Barcode file for demultiplexing
   ├── refgenome/
-  │   ├── reference.fa          # Reference genome in FASTA format
+  │   ├── reference.fa        # Reference genome in FASTA format
+  ├── results/                # Directory for outputs
 ```
 
-### Data Preparation Details:
+### Input Files
+- **Raw Sequencing Data**: FastQ files in `.fq` or `.fq.gz` format.
+- **Barcodes**: Tab-separated file with barcode sequences and sample names.
+- **Reference Genome**: FASTA file indexed using `bwa index` and `samtools faidx`.
 
-- **Raw Data**:
-  - File format: `*.fq.gz`
-  - Location: `/data`
-- **Barcodes**:
-  - Tab-separated file where each line contains:
-    - Barcode sequence
-    - Sample name: Name followed by `*.fq` extension
-- **Adapters**:
-  -  Sequencing technology-specific adapter sequence(s) should be specified at the beginning of the script.
-- **Reference Genome**:
-  - FASTA format
-  - Ensure the reference is indexed using `bwa index` and `samtools faidx`.
+### Parameters
+Configure parameters in the `parameters.conf` file, including:
+- **Adapter sequence (ADAPTER_SEQ)**
+- **Minimum read length (MIN_LENGTH)**
+- **Variant filtering thresholds**:
+  - **Quality (QUAL_THRESHOLD)**
+  - **Read depth (DEPTH_THRESHOLD)**
+  - **Missing data (MAX_MISSING)**
+  - **Minor allele frequency (MAF_THRESHOLD)**
 
-
-### Running Seq2VCF
-To execute the Seq2VCF script, use the following command:
-
-`python seq2vcf.py -i data/ -r reference_genome.fasta -b data/barcodes.txt -o results/`
-
-# Seq2VCF Steps
-The pipeline includes the following steps:
-
-* **Step 1** Demultiplexing: Separates the sequencing data by sample using barcodes.
-
-* **Step 2** Quality Control: Checks the quality of input data.
-
-* **Step 3** Adapter trimming: Removing sequencing technology-specific adapter sequences from data.
-
-* **Step 4** Alignment: Aligns sequences to the reference genome.
-
-* **Step 5** Variant Calling: Identifies genetic variants.
-
-
-
-# Seq2VCF Outputs
-
-The pipeline will generate the following directories and files under the `/results` directory:
-
+## Output Structure
+Pipeline results are stored under `results/`:
 ```bash
 /results/
-  ├── demultiplexed/          # Demultiplexed reads (matched and unmatched)
+  ├── demultiplexed/          # Reads grouped by samples
   ├── qc_reports/             # Quality control reports
   ├── trimmed/                # Adapter-trimmed reads
-  ├── alignment/              # Sorted BAM files with updated headers
-  ├── variants/               # VCF files (raw, filtered, and sorted)
+  ├── alignment/              # Aligned BAM files
+  ├── variants/               # Filtered VCF files
 ```
 
-# Supplementary Information
-## Default Settings
+## Pipeline Steps
 
-The pipeline uses default parameters for alignment and variant calling, which can be adjusted in the configuration file.
+### Step 1: Demultiplexing
+**Tool**: Sabre  
+**Command**:
+```bash
+sabre se -f *.fq.gz -b barcodes.txt -u results/demultiplexed/unmatched.fq.gz > results/demultiplexed/demux.log 2>&1
+```
+**Output**: Reads split into sample-specific files. Logs are stored for debugging.
 
-## Potential Issues
+### Step 2: Quality Control
+**Tool**: FastQC  
+**Command**:
+```bash
+fastqc -t 10 -o results/qc_reports/ data/*.fq.gz
+```
+**Output**: Reports stored in `results/qc_reports/`. Key metrics include:
+- Sequence quality scores.
+- Adapter content.
 
-Ensure all dependencies are correctly installed.
-Check file paths and formats to avoid errors.
-# Bugs
-Report any bugs or issues on the GitHub repository's issues page.
+### Step 3: Adapter Trimming
+**Tool**: Cutadapt  
+**Command**:
+```bash
+cutadapt -a $ADAPTER_SEQ -m $MIN_LENGTH -o results/trimmed/{sample}_trimmed.fq.gz {input_file}
+```
+**Output**: Trimmed reads stored in `results/trimmed/`.
+
+### Step 4: Alignment
+**Tool**: BWA and SAMtools  
+**Commands**:
+- **Align reads**:
+  ```bash
+  bwa mem -t 10 refgenome/reference.fa {input_file} > alignment/{sample}.sam
+  ```
+- **Convert and sort BAM**:
+  ```bash
+  samtools view -bS alignment/{sample}.sam | samtools sort > alignment/{sample}_sorted.bam
+  samtools index alignment/{sample}_sorted.bam
+  ```
+**Output**: Indexed BAM files stored in `results/alignment/`.
+
+### Step 5: Variant Calling
+**Tool**: BCFtools  
+**Commands**:
+- **Generate raw variants**:
+  ```bash
+  samtools mpileup -g -f refgenome/reference.fa -b bam_list.txt | bcftools call -mv -Ov > variants/raw.vcf
+  ```
+- **Filter variants**:
+  ```bash
+  bcftools filter -e "QUAL<$QUAL_THRESHOLD || DP<$DEPTH_THRESHOLD" variants/raw.vcf > variants/filtered.vcf
+  bcftools filter -e "F_MISSING>$MAX_MISSING || MAF<$MAF_THRESHOLD" variants/filtered.vcf > variants/final_filtered.vcf
+  ```
+- **Compress and index final VCF**:
+  ```bash
+  bgzip -c variants/final_filtered.vcf > variants/final_filtered.vcf.gz
+  tabix -p vcf variants/final_filtered.vcf.gz
+  ```
+**Output**: Final filtered VCF stored in `results/variants/final_filtered.vcf.gz`.
+
+## How to Run
+1. **Set Parameters**: Update paths and thresholds in `parameters.conf`.
+2. **Submit Job**: Run the pipeline via SLURM:
+   ```bash
+   sbatch Seq2VCF_pipeline.sh
+   ```
+3. **Monitor Progress**: Check job status using:
+   ```bash
+   squeue
+   ```
+
+## Troubleshooting
+- Logs are generated for each step to identify and debug errors.
+- Ensure all input files are correctly formatted and indexed.
+

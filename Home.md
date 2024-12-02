@@ -55,7 +55,7 @@ Place your input files in the following structure:
 - **Barcodes**:
   - Tab-separated file where each line contains:
     - Barcode sequence
-    - Sample name
+    - Sample name: Name followed by `*.fq` extension
 - **Adapters**:
   -  Sequencing technology-specific adapter sequence(s) should be specified at the beginning of the script.
 - **Reference Genome**:
@@ -75,9 +75,11 @@ The pipeline includes the following steps:
 
 * **Step 2** Quality Control: Checks the quality of input data.
 
-* **Step 3** Alignment: Aligns sequences to the reference genome.
+* **Step 3** Adapter trimming: Removing sequencing technology-specific adapter sequences from data.
 
-* **Step 4** Variant Calling: Identifies genetic variants.
+* **Step 4** Alignment: Aligns sequences to the reference genome.
+
+* **Step 5** Variant Calling: Identifies genetic variants.
 
 
 

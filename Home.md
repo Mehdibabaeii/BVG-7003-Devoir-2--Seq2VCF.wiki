@@ -42,20 +42,32 @@ Organize your input files as follows:
   ├── results/                # Directory for outputs
 ```
 
-### Input Files
-- **Raw Sequencing Data**: FastQ files in `.fq` or `.fq.gz` format.
-- **Barcodes**: Tab-separated file with barcode sequences and sample names.
-- **Reference Genome**: FASTA file indexed using `bwa index` and `samtools faidx`.
 
-### Parameters
-Configure parameters in the `parameters.conf` file, including:
-- **Adapter sequence (ADAPTER_SEQ)**
-- **Minimum read length (MIN_LENGTH)**
-- **Variant filtering thresholds**:
-  - **Quality (QUAL_THRESHOLD)**
-  - **Read depth (DEPTH_THRESHOLD)**
-  - **Missing data (MAX_MISSING)**
-  - **Minor allele frequency (MAF_THRESHOLD)**
+## Input Files
+
+### Raw Sequencing Data
+- **File format**: `*.fq.gz`
+- **Location**: `/data`
+
+### Barcodes File
+- **Format**: Tab-separated file with columns:
+  - Barcode sequence
+  - Sample name
+- **Location**: `/data/barcodes.txt`
+
+### Reference Genome
+- **Format**: FASTA
+- **Indexing**: Must be indexed using `bwa index` and `samtools faidx`.
+
+## Parameters
+Parameters are loaded from `parameters.conf`. Key variables include:
+- **ADAPTER_SEQ**: Sequencing adapter to trim.
+- **MIN_LENGTH**: Minimum length for retained reads post-trimming.
+- **Variant calling thresholds**:
+  - **QUAL_THRESHOLD**: Minimum variant quality score.
+  - **DEPTH_THRESHOLD**: Minimum read depth.
+  - **MAX_MISSING**: Maximum fraction of missing data per variant.
+  - **MAF_THRESHOLD**: Minimum minor allele frequency.
 
 ## Output Structure
 Pipeline results are stored under `results/`:

@@ -1,15 +1,12 @@
 # Seq2VCF Pipeline
-
-# Comprehensive Bioinformatics Pipeline
-
-This repository provides a comprehensive bioinformatics pipeline designed for processing raw sequencing data and generating high-quality Variant Call Format (VCF) files. The pipeline is specifically suited for genotyping-by-sequencing (GBS) data and automates multiple steps required in genomic analyses, including quality control, trimming, alignment, and variant calling.
+This repository provides a comprehensive bioinformatics pipeline for processing raw sequencing data and generating high-quality Variant Call Format (VCF) files. The pipeline is specifically suited for genotyping-by-sequencing (GBS) data and automates multiple steps required in genomic analyses, including quality control, trimming, alignment, and variant calling.
 
 ## Pipeline Overview
 
 The pipeline automates the following steps:
 
 1. **Demultiplexing**: Splits sequencing reads based on barcode sequences to assign them to the correct samples.
-2. **Quality Control (QC)**: Evaluates the quality of sequencing data using FastQC to ensure it meets the required standards.
+2. **Quality Control (QC)**: Evaluate the quality of sequencing data using FastQC to ensure it meets the required standards.
 3. **Adapter Trimming**: Removes adapter sequences and short reads to ensure high-quality data for downstream analysis.
 4. **Alignment**: Maps reads to a reference genome using BWA for variant discovery.
 5. **Variant Calling**: Detects and filters genetic variants based on several user-defined thresholds.
@@ -179,7 +176,7 @@ You can adjust various parameters for each step by modifying the values in the `
 Clone the repository:
 
 ```bash
-git clone https://github.com/yourusername/seq2vcf.git
+git clone https://github.com/Mehdibabaeii/BVG-7003-Devoir-2--Seq2VCF.git
 ```
 
 Set up your environment and load required modules:
@@ -193,9 +190,8 @@ Configure paths in `parameters.conf` as per your dataset.
 Run the pipeline:
 
 ```bash
-./pipeline.sh
+./SLURM_Seq2VCF.sh
 ```
 
 For more detailed instructions, please refer to the individual tool documentation (e.g., BWA, SAMtools, Cutadapt).
 
----

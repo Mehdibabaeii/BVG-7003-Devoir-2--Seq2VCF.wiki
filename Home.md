@@ -1,5 +1,5 @@
 # Seq2VCF Pipeline
-This repository provides a comprehensive bioinformatics pipeline for processing raw sequencing data and generating high-quality Variant Call Format (VCF) files. The pipeline is specifically suited for genotyping-by-sequencing (GBS) data and automates multiple steps required in genomic analyses, including quality control, trimming, alignment, and variant calling.
+This repository provides a comprehensive bioinformatics pipeline for processing raw sequencing data and generating high-quality Variant Call Format (VCF) files. The pipeline is specifically suited for genotyping-by-sequencing (GBS) data. It automates multiple steps required in genomic analyses, including quality control, trimming, alignment, and variant annotation, with added support for customizable parameters and enhanced annotation capabilities.
 
 ## Pipeline Overview
 
@@ -10,7 +10,7 @@ The pipeline automates the following steps:
 3. **Adapter Trimming**: Removes adapter sequences and short reads to ensure high-quality data for downstream analysis.
 4. **Alignment**: Maps reads to a reference genome using BWA for variant discovery.
 5. **Variant Calling**: Detects and filters genetic variants based on several user-defined thresholds.
-6. **Annotated Variants**: Annotated VCF files (`.annotated.vcf`) with functional information (if enabled). 
+6. **Annotated Variants**: Adds functional annotations to VCF files.
 
 Each step is parameterized for reproducibility and includes error-handling mechanisms to ensure robustness during execution.
 

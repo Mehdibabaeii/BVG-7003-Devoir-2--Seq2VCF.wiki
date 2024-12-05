@@ -64,6 +64,12 @@ The parameters are specified in the `parameters.conf` file. Key parameters inclu
 - **MAX_MISSING**: The maximum fraction of missing data allowed for each variant.
 - **MAF_THRESHOLD**: The minimum minor allele frequency for variant inclusion.
 
+###Annotation
+
+- **Toggle with RUN_ANNOTATION (true or false).
+- **Database configuration: ${SNP_EFFECT_DB} (e.g., Glycine_max).
+
+
 ## Output Directory Structure
 
 Pipeline results are stored in the `results/` directory, organized as follows:
@@ -75,6 +81,7 @@ Pipeline results are stored in the `results/` directory, organized as follows:
   ├── trimmed/                # Trimmed reads after adapter removal
   ├── alignment/              # Aligned BAM files
   ├── variants/               # Filtered VCF files
+  ├── annoted_variants/       # Annoted VCF files
 ```
 
 ## Pipeline Steps

@@ -10,6 +10,7 @@ The pipeline automates the following steps:
 3. **Adapter Trimming**: Removes adapter sequences and short reads to ensure high-quality data for downstream analysis.
 4. **Alignment**: Maps reads to a reference genome using BWA for variant discovery.
 5. **Variant Calling**: Detects and filters genetic variants based on several user-defined thresholds.
+6. **Annotated Variants**: Annotated VCF files (`.annotated.vcf`) with functional information (if enabled). 
 
 Each step is parameterized for reproducibility and includes error-handling mechanisms to ensure robustness during execution.
 
